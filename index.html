@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScolaNote Bénin</title>
+<style>
+  :root{
+    --ink:#1d2b3a; --navy:#1b3a5c; --navy-dark:#122740; --gold:#b8860b; --gold-light:#d9a441;
+    --paper:#f7f4ec; --paper-line:#e4ddc9; --white:#ffffff; --line:#d8d2c0; --green:#3a6b4a;
+    --red:#a3352f; --muted:#6b6455; --radius:6px; font-size:15px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased;}
+
+  /* ---------- Login ---------- */
+  .login-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%); padding:20px;}
+  .login-card{background:var(--white); border-radius:10px; padding:34px 32px; width:100%; max-width:380px; box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  .login-card .mark{width:52px;height:52px;border-radius:50%;background:var(--gold); display:flex;align-items:center;justify-content:center; font-family:Georgia,serif; font-weight:700; color:var(--navy-dark); font-size:24px; margin:0 auto 14px;}
+  .login-card h1{font-family:Georgia,serif; text-align:center; font-size:21px; color:var(--navy); margin:0 0 4px;}
+  .login-card .tag{text-align:center; font-size:12.5px; color:var(--muted); margin-bottom:22px;}
+  .login-card label.field{display:flex;flex-direction:column; gap:5px; font-size:12.5px; color:var(--muted); font-weight:600; margin-bottom:14px;}
+  .login-card input{font-family:inherit;font-size:14px;padding:10px 11px;border:1px solid var(--line);border-radius:5px;}
+  .login-card input:focus{outline:2px solid var(--gold-light); outline-offset:1px; border-color:var(--gold);}
+  .login-card .btn{width:100%; margin-top:4px;}
+  .login-err{background:#fbeeed; color:var(--red); font-size:12.5px; padding:9px 11px; border-radius:5px; margin-bottom:14px; display:none;}
+  .login-hint{margin-top:18px; font-size:11.5px; color:var(--muted); background:var(--paper); padding:10px 12px; border-radius:6px; line-height:1.5;}
+
+  /* ---------- App shell ---------- */
+  header.app-header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%); color:var(--white); padding:18px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-bottom:4px solid var(--gold);}
+  header.app-header .brand{display:flex; align-items:center; gap:14px;}
+  header.app-header .brand .mark{width:40px;height:40px;border-radius:50%; background:var(--gold); display:flex;align-items:center;justify-content:center; font-family:Georgia,serif; font-weight:700; color:var(--navy-dark); font-size:18px; flex-shrink:0;}
+  header.app-header h1{font-family:Georgia,serif; font-size:20px; margin:0;}
+  header.app-header .sub{font-size:11.5px; opacity:.85;}
+  .user-box{display:flex; align-items:center; gap:12px; font-size:13px;}
+  .user-box .role-pill{background:var(--gold); color:#fff; font-size:10.5px; font-weight:700; text-transform:uppercase; padding:3px 9px; border-radius:12px; letter-spacing:.4px;}
+  .user-box .btn{padding:7px 13px; font-size:12.5px;}
+
+  nav.tabs{display:flex; background:var(--white); border-bottom:1px solid var(--line); padding:0 20px; gap:2px; flex-wrap:wrap; position:sticky; top:0; z-index:50;}
+  nav.tabs button{border:none;background:transparent;cursor:pointer;padding:14px 18px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;font-family:inherit;}
+  nav.tabs button.active{color:var(--navy); border-bottom-color:var(--gold);}
+  nav.tabs button:hover{color:var(--navy);}
+
+  main{padding:24px 28px 60px; max-width:1500px; margin:0 auto;}
+  .card{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin-bottom:20px;}
+  .card h2{font-family:Georgia,serif; font-size:17px; margin:0 0 4px; color:var(--navy);}
+  .card .hint{font-size:12.5px; color:var(--muted); margin:0 0 16px;}
+  .banner{background:#fff7e6; border:1px solid #f0d9a6; color:#7a5b00; font-size:12.5px; padding:10px 14px; border-radius:6px; margin-bottom:18px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  @media (max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  label.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:600;}
+  label.field input, label.field select{font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--white);}
+  label.field input:focus, label.field select:focus{outline:2px solid var(--gold-light); outline-offset:1px; border-color:var(--gold);}
+
+  .btn{font-family:inherit;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:5px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;}
+  .btn:hover{background:var(--navy-dark);}
+  .btn.secondary{background:var(--white);color:var(--navy);border-color:var(--line);}
+  .btn.secondary:hover{border-color:var(--navy);}
+  .btn.danger{background:var(--white);color:var(--red);border-color:#e3c6c4;}
+  .btn.danger:hover{background:#fbeeed;}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .btn.gold:hover{background:var(--gold-light);}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+  table.mini{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.mini th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 8px;}
+  table.mini td{padding:6px 8px;border-bottom:1px solid #f0ece0;vertical-align:middle;}
+  table.mini input[type=text], table.mini input[type=number], table.mini input[type=password]{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:4px;font-family:inherit;font-size:13.5px;}
+  table.mini input[type=number]{width:70px;}
+  .icon-btn{border:none;background:transparent;color:var(--red);cursor:pointer;font-size:16px;padding:2px 6px;}
+  .icon-btn:hover{color:#7a201c;}
+  .empty-note{padding:24px;text-align:center;color:var(--muted);font-size:13.5px;}
+  .chip-list{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:4px 11px; font-size:12px; display:flex; align-items:center; gap:6px;}
+  .chip label{display:flex; align-items:center; gap:5px; cursor:pointer;}
+  textarea.bulk{width:100%;min-height:80px;font-family:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:5px;resize:vertical;}
+
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);}
+  table.grades{border-collapse:collapse;font-size:12.5px;min-width:100%;}
+  table.grades th, table.grades td{border:1px solid var(--paper-line);padding:5px 6px;text-align:center;white-space:nowrap;}
+  table.grades thead tr.subject-row th{background:var(--navy);color:#fff;font-family:Georgia,serif;font-size:12.5px;letter-spacing:.3px;}
+  table.grades thead tr.field-row th{background:#eef1f4;color:var(--navy);font-size:10.5px;text-transform:uppercase;font-weight:700;}
+  table.grades td.name-col, table.grades th.name-col{position:sticky;left:0;background:var(--white);text-align:left;z-index:2;min-width:170px;}
+  table.grades thead th.name-col{background:var(--navy);color:#fff;z-index:3;}
+  table.grades tbody tr:nth-child(even) td.name-col{background:#fbfaf6;}
+  table.grades input[type=number]{width:46px;padding:3px;border:1px solid var(--line);border-radius:3px;text-align:center;font-size:12.5px;}
+  table.grades td.computed{background:#f7f9fb;font-weight:600;color:var(--navy);}
+  table.grades td.final{background:#fff7e6;font-weight:700;color:var(--navy);}
+  table.grades td.rank-col{font-weight:700;background:#fbf3e2;color:#8a6100;}
+  table.grades td.locked{background:#f2f2f2; color:#999;}
+
+  select#bulletin-select, select#bulletin-period{padding:9px 10px;border:1px solid var(--line);border-radius:5px;font-family:inherit;font-size:14px;}
+
+  .bulletin{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 34px;max-width:800px;margin:20px auto;}
+  .bulletin .b-head{text-align:center;border-bottom:3px double var(--navy);padding-bottom:14px;margin-bottom:18px;}
+  .bulletin .b-head .etab{font-family:Georgia,serif;font-size:20px;color:var(--navy);font-weight:700;}
+  .bulletin .b-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .bulletin .b-title{font-family:Georgia,serif;font-size:16px;text-align:center;margin:14px 0 4px;color:var(--gold);}
+  .bulletin .b-student{display:flex;justify-content:space-between;font-size:13.5px;margin:14px 0;padding:10px 14px;background:var(--paper);border-radius:5px;}
+  table.b-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  table.b-table th{background:var(--navy);color:#fff;padding:7px 8px;font-size:11.5px;text-transform:uppercase;}
+  table.b-table td{padding:7px 8px;border-bottom:1px solid var(--paper-line);}
+  table.b-table tr:last-child td{border-bottom:none;}
+  table.b-table td.num{text-align:center;}
+  .b-summary{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap;}
+  .b-summary .box{flex:1;min-width:140px;background:var(--paper);border-radius:6px;padding:12px 14px;text-align:center;}
+  .b-summary .box .lbl{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px;}
+  .b-summary .box .val{font-family:Georgia,serif;font-size:22px;color:var(--navy);font-weight:700;margin-top:3px;}
+  .b-summary .box.accent .val{color:var(--gold);}
+  .b-mention{text-align:center;margin-top:16px;font-family:Georgia,serif;font-size:15px;color:var(--green);font-weight:700;}
+
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:all .25s ease;pointer-events:none;z-index:200;}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  @media print{
+    header.app-header, nav.tabs, .no-print{display:none !important;}
+    body{background:#fff;} main{padding:0;}
+    .bulletin{border:none;margin:0;max-width:100%;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================= CONSTANTS ============================= */
+const DATA_KEY = 'scolanote-data-v2';
+const USERS_KEY = 'scolanote-users-v2';
+const ROLE_LABELS = { admin:'Administrateur', prof:'Professeur', eleve:'Élève', parent:'Parent' };
+
+let data = null;
+let users = null;
+let currentUser = null; // in-memory session only
+let saveTimer = null;
+let activeTab = null;
+
+function uid(p){ return p + '_' + Math.random().toString(36).slice(2,9); }
+function escapeHtml(s){ if(s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1400); }
+
+/* ============================= DEFAULTS ============================= */
+function defaultData(){
+  const subjectNames = ['Français','Anglais','Philosophie','Histoire et Géographie','Mathématiques','PCT','SVT','EPS'];
+  return {
+    meta:{ etablissement:'CEG1 KILIBO', classe:'', anneeScolaire:'2026-2027', filiere:'' },
+    subjects: subjectNames.map(n=>({id:uid('mat'), name:n, coef:1})),
+    conduiteCoef: 1,
+    students: [],
+    notes:{ sem1:{}, sem2:{} }
+  };
+}
+function defaultUsers(){
+  return { list: [ { id:uid('usr'), username:'admin', password:'admin123', role:'admin', displayName:'Administrateur', subjectIds:[], studentId:null, childIds:[] } ] };
+}
+
+/* ============================= STORAGE ============================= */
+/* Stockage local au navigateur (localStorage). Compatible GitHub Pages / tout hébergement statique.
+   Les données restent sur l'appareil de chaque utilisateur — pas de partage entre appareils
+   tant qu'aucune base de données externe n'est branchée. */
+async function loadAll(){
+  try{
+    const raw = localStorage.getItem(DATA_KEY);
+    data = raw ? JSON.parse(raw) : defaultData();
+  }catch(e){ data = defaultData(); }
+  if(!data.notes) data.notes={sem1:{},sem2:{}};
+  if(!data.notes.sem1) data.notes.sem1={};
+  if(!data.notes.sem2) data.notes.sem2={};
+
+  try{
+    const raw = localStorage.getItem(USERS_KEY);
+    users = raw ? JSON.parse(raw) : defaultUsers();
+  }catch(e){ users = defaultUsers(); }
+  if(!users.list || users.list.length===0){ users = defaultUsers(); await saveUsersNow(); }
+}
+function scheduleSaveData(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ localStorage.setItem(DATA_KEY, JSON.stringify(data)); showToast('Enregistré'); }
+    catch(e){ showToast("Erreur d'enregistrement (stockage plein ?)"); }
+  }, 400);
+}
+async function saveUsersNow(){
+  try{ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+  catch(e){ showToast("Erreur d'enregistrement des comptes"); }
+}
+
+/* ============================= CALCUL ============================= */
+function avgIgnoreBlank(vals){
+  const v = vals.filter(x=>x!==null&&x!==undefined&&x!==''&&!isNaN(x)).map(Number);
+  if(v.length===0) return null;
+  return v.reduce((a,b)=>a+b,0)/v.length;
+}
+function getEntry(sem, studentId, subjectId){
+  const s = data.notes[sem][studentId];
+  const d = s && s.subjects && s.subjects[subjectId] ? s.subjects[subjectId] : {};
+  return { mi1:d.mi1 ?? '', mi2:d.mi2 ?? '', d1:d.d1 ?? '', d2:d.d2 ?? '' };
+}
+function getConduite(sem, studentId){ const s=data.notes[sem][studentId]; return s && s.conduite!==undefined ? s.conduite : ''; }
+function ensureStudentSem(sem, studentId){
+  if(!data.notes[sem][studentId]) data.notes[sem][studentId] = { subjects:{}, conduite:'' };
+  if(!data.notes[sem][studentId].subjects) data.notes[sem][studentId].subjects = {};
+  return data.notes[sem][studentId];
+}
+function subjectCompute(e){
+  const mi = avgIgnoreBlank([e.mi1, e.mi2]);
+  const moy = avgIgnoreBlank([mi, e.d1, e.d2]);
+  return { mi, moy };
+}
+function computeStudentSemester(sem, studentId){
+  let totalMS=0, totalCoef=0, anyData=false;
+  const perSubject = {};
+  data.subjects.forEach(sub=>{
+    const e = getEntry(sem, studentId, sub.id);
+    const c = subjectCompute(e);
+    perSubject[sub.id] = c;
+    if(c.moy!==null){ anyData=true; totalMS += c.moy*Number(sub.coef||0); totalCoef += Number(sub.coef||0); }
+  });
+  const conduite = getConduite(sem, studentId);
+  if(conduite!=='' && conduite!==null && !isNaN(conduite)){ anyData=true; totalMS += Number(conduite)*Number(data.conduiteCoef||0); totalCoef += Number(data.conduiteCoef||0); }
+  const moyenne = (anyData && totalCoef>0) ? (totalMS/totalCoef) : null;
+  return { perSubject, moyenne, totalMS, totalCoef };
+}
+function computeRanks(items){
+  const valid = items.filter(i=>i.value!==null).sort((a,b)=>b.value-a.value);
+  const ranks={}; let lastValue=null,lastRank=0,count=0;
+  valid.forEach(it=>{ count++; if(lastValue===null || it.value<lastValue-1e-9){ lastRank=count; lastValue=it.value; } ranks[it.id]=lastRank; });
+  items.forEach(i=>{ if(i.value===null) ranks[i.id]=null; });
+  return ranks;
+}
+function computeSemesterAll(sem){
+  const results={};
+  data.students.forEach(st=> results[st.id]=computeStudentSemester(sem, st.id));
+  const ranks = computeRanks(data.students.map(st=>({id:st.id, value:results[st.id].moyenne})));
+  data.students.forEach(st=> results[st.id].rang = ranks[st.id]);
+  return results;
+}
+function computeAnnual(){
+  const r1=computeSemesterAll('sem1'), r2=computeSemesterAll('sem2');
+  const annual={};
+  data.students.forEach(st=>{
+    const m1=r1[st.id].moyenne, m2=r2[st.id].moyenne;
+    let moyAnn=null;
+    if(m1!==null && m2!==null) moyAnn=(m2*2+m1)/3;
+    annual[st.id]={ moySem1:m1, moySem2:m2, moyAnnuelle:moyAnn };
+  });
+  const ranks = computeRanks(data.students.map(st=>({id:st.id, value:annual[st.id].moyAnnuelle})));
+  data.students.forEach(st=> annual[st.id].rangAnnuel = ranks[st.id]);
+  return { r1, r2, annual };
+}
+function fmt(v,dec){ if(v===null||v===undefined||isNaN(v)) return '—'; return Number(v).toFixed(dec===undefined?2:dec); }
+function mentionFor(moy){
+  if(moy===null||moy===undefined||isNaN(moy)) return '';
+  if(moy>=16) return 'Excellent';
+  if(moy>=14) return 'Très Bien';
+  if(moy>=12) return 'Bien';
+  if(moy>=10) return 'Assez Bien';
+  return 'Insuffisant';
+}
+
+/* ============================= AUTH ============================= */
+function tryLogin(username, password){
+  const u = users.list.find(x=>x.username.toLowerCase()===username.trim().toLowerCase() && x.password===password);
+  return u || null;
+}
+function defaultTabForRole(role){
+  if(role==='admin') return 'config';
+  if(role==='prof') return 'sem1';
+  return 'bulletins';
+}
+function allowedTabs(role){
+  if(role==='admin') return ['config','users','sem1','sem2','bulletins'];
+  if(role==='prof') return ['sem1','sem2','bulletins'];
+  return ['bulletins'];
+}
+const TAB_LABELS = { config:'Configuration', users:'Utilisateurs', sem1:'1er Semestre', sem2:'2nd Semestre & Annuel', bulletins:'Bulletins' };
+
+/* ============================= RENDER ROOT ============================= */
+function renderRoot(){
+  const root = document.getElementById('root');
+  if(!currentUser){ root.innerHTML = renderLogin(); attachLoginHandlers(); return; }
+  root.innerHTML = renderApp();
+  attachAppHandlers();
+}
+
+function renderLogin(){
+  return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="mark">S</div>
+      <h1>ScolaNote Bénin</h1>
+      <div class="tag">Connexion à votre espace</div>
+      <div class="login-err" id="login-err">Identifiant ou mot de passe incorrect.</div>
+      <label class="field">Identifiant
+        <input type="text" id="login-username" autocomplete="username">
+      </label>
+      <label class="field">Mot de passe
+        <input type="password" id="login-password" autocomplete="current-password">
+      </label>
+      <button class="btn gold" id="login-btn">Se connecter</button>
+      <div class="login-hint">Compte administrateur par défaut : <b>admin</b> / <b>admin123</b>.<br>Changez ce mot de passe dès votre première connexion, dans l'onglet Utilisateurs.</div>
+    </div>
+  </div>`;
+}
+function attachLoginHandlers(){
+  const doLogin = ()=>{
+    const u = document.getElementById('login-username').value;
+    const p = document.getElementById('login-password').value;
+    const found = tryLogin(u,p);
+    if(found){ currentUser = found; activeTab = defaultTabForRole(found.role); renderRoot(); }
+    else { document.getElementById('login-err').style.display = 'block'; }
+  };
+  document.getElementById('login-btn').onclick = doLogin;
+  document.getElementById('login-password').onkeydown = e=>{ if(e.key==='Enter') doLogin(); };
+}
+
+function renderApp(){
+  const tabs = allowedTabs(currentUser.role);
+  const tabBtns = tabs.map(t=>`<button data-tab="${t}" class="${activeTab===t?'active':''}">${TAB_LABELS[t]}</button>`).join('');
+  return `
+  <header class="app-header">
+    <div class="brand">
+      <div class="mark">S</div>
+      <div><h1>ScolaNote Bénin</h1><div class="sub">${escapeHtml(data.meta.classe||'Classe non définie')} · ${escapeHtml(data.meta.anneeScolaire||'')}</div></div>
+    </div>
+    <div class="user-box">
+      <span class="role-pill">${ROLE_LABELS[currentUser.role]}</span>
+      <span>${escapeHtml(currentUser.displayName||currentUser.username)}</span>
+      <button class="btn secondary" id="logout-btn">Déconnexion</button>
+    </div>
+  </header>
+  <nav class="tabs no-print">${tabBtns}</nav>
+  <main id="main"></main>
+  `;
+}
+
+function attachAppHandlers(){
+  document.getElementById('logout-btn').onclick = ()=>{ currentUser=null; renderRoot(); };
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.onclick = ()=>{ activeTab=b.dataset.tab; document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderMain(); };
+  });
+  renderMain();
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  if(!allowedTabs(currentUser.role).includes(activeTab)) activeTab = defaultTabForRole(currentUser.role);
+  if(activeTab==='config') main.innerHTML = renderConfig();
+  else if(activeTab==='users') main.innerHTML = renderUsers();
+  else if(activeTab==='sem1') main.innerHTML = renderSemesterTab('sem1');
+  else if(activeTab==='sem2') main.innerHTML = renderSemesterTab('sem2');
+  else if(activeTab==='bulletins') main.innerHTML = renderBulletins();
+  attachMainHandlers();
+}
+
+/* ============================= CONFIG TAB (admin) ============================= */
+function renderConfig(){
+  const subjRows = data.subjects.map(s=>`
+    <tr data-id="${s.id}">
+      <td><input type="text" class="subj-name" value="${escapeHtml(s.name)}"></td>
+      <td><input type="number" class="subj-coef" min="0" step="1" value="${s.coef}"></td>
+      <td><button class="icon-btn del-subject" title="Supprimer">✕</button></td>
+    </tr>`).join('');
+  const studRows = data.students.map((s,idx)=>`
+    <tr data-id="${s.id}">
+      <td>${idx+1}</td>
+      <td><input type="text" class="stud-nom" value="${escapeHtml(s.nom)}" placeholder="Nom"></td>
+      <td><input type="text" class="stud-prenoms" value="${escapeHtml(s.prenoms)}" placeholder="Prénoms"></td>
+      <td><button class="icon-btn del-student" title="Supprimer">✕</button></td>
+    </tr>`).join('');
+  return `
+  <div class="card">
+    <h2>Établissement</h2>
+    <p class="hint">Ces informations apparaissent sur les bulletins.</p>
+    <div class="grid2">
+      <label class="field">Établissement<input type="text" id="meta-etablissement" value="${escapeHtml(data.meta.etablissement)}"></label>
+      <label class="field">Classe<input type="text" id="meta-classe" value="${escapeHtml(data.meta.classe)}" placeholder="ex: 3ème A"></label>
+      <label class="field">Année scolaire<input type="text" id="meta-annee" value="${escapeHtml(data.meta.anneeScolaire)}" placeholder="2026-2027"></label>
+      <label class="field">Filière / Série (optionnel)<input type="text" id="meta-filiere" value="${escapeHtml(data.meta.filiere)}" placeholder="ex: Série D"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Matières &amp; coefficients</h2>
+    <p class="hint">Modifiez le nom ou le coefficient, ajoutez/supprimez des matières.</p>
+    <table class="mini">
+      <thead><tr><th>Matière</th><th style="width:110px;">Coefficient</th><th style="width:40px;"></th></tr></thead>
+      <tbody>${subjRows}</tbody>
+    </table>
+    <div class="btn-row"><button class="btn secondary" id="add-subject">+ Ajouter une matière</button></div>
+    <div class="grid2" style="margin-top:16px; max-width:320px;">
+      <label class="field">Coefficient de la Conduite<input type="number" id="conduite-coef" min="0" step="1" value="${data.conduiteCoef}"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Élèves</h2>
+    <p class="hint">${data.students.length} élève(s) enregistré(s).</p>
+    <table class="mini">
+      <thead><tr><th style="width:36px;">N°</th><th>Nom</th><th>Prénoms</th><th style="width:40px;"></th></tr></thead>
+      <tbody>${studRows || '<tr><td colspan="4" class="empty-note">Aucun élève. Ajoutez-en ci-dessous.</td></tr>'}</tbody>
+    </table>
+    <div class="btn-row"><button class="btn secondary" id="add-student">+ Ajouter un élève</button></div>
+    <h2 style="margin-top:22px;">Ajout rapide (plusieurs élèves)</h2>
+    <p class="hint">Une ligne par élève, au format : Nom, Prénoms</p>
+    <textarea class="bulk" id="bulk-students" placeholder="AGUIDI Sèna
+DOSSOU Marie-Claire"></textarea>
+    <div class="btn-row"><button class="btn secondary" id="add-bulk">Ajouter la liste</button></div>
+  </div>
+  `;
+}
+
+/* ============================= USERS TAB (admin) ============================= */
+function renderUsers(){
+  const rows = users.list.map(u=>{
+    let linkInfo = '';
+    if(u.role==='prof'){
+      const names = (u.subjectIds||[]).map(id=>{ const s=data.subjects.find(x=>x.id===id); return s?s.name:null; }).filter(Boolean);
+      linkInfo = names.length ? names.join(', ') : '<span style="color:var(--muted)">aucune matière</span>';
+    } else if(u.role==='eleve'){
+      const st = data.students.find(s=>s.id===u.studentId);
+      linkInfo = st ? (st.nom+' '+st.prenoms) : '<span style="color:var(--muted)">non lié</span>';
+    } else if(u.role==='parent'){
+      const names = (u.childIds||[]).map(id=>{ const s=data.students.find(x=>x.id===id); return s?(s.nom+' '+s.prenoms):null; }).filter(Boolean);
+      linkInfo = names.length ? names.join(', ') : '<span style="color:var(--muted)">aucun enfant lié</span>';
+    } else linkInfo = '—';
+    return `<tr data-id="${u.id}">
+      <td>${escapeHtml(u.displayName||'')}</td>
+      <td>${escapeHtml(u.username)}</td>
+      <td><span class="role-pill" style="background:var(--navy);">${ROLE_LABELS[u.role]}</span></td>
+      <td style="font-size:12px;">${linkInfo}</td>
+      <td>${u.username==='admin' ? '' : '<button class="icon-btn del-user" title="Supprimer">✕</button>'}</td>
+    </tr>`;
+  }).join('');
+
+  const subjectChips = data.subjects.map(s=>`<span class="chip"><label><input type="checkbox" class="new-user-subject" value="${s.id}"> ${escapeHtml(s.name)}</label></span>`).join('');
+  const studentOptions = data.students.map(s=>`<option value="${s.id}">${escapeHtml(s.nom)} ${escapeHtml(s.prenoms)}</option>`).join('');
+  const studentChips = data.students.map(s=>`<span class="chip"><label><input type="checkbox" class="new-user-child" value="${s.id}"> ${escapeHtml(s.nom)} ${escapeHtml(s.prenoms)}</label></span>`).join('');
+
+  return `
+  <div class="card">
+    <h2>Comptes utilisateurs</h2>
+    <p class="hint">Créez un compte pour chaque professeur, élève ou parent qui doit accéder à la plateforme.</p>
+    <table class="mini">
+      <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Lié à</th><th style="width:40px;"></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Créer un compte</h2>
+    <div class="grid2">
+      <label class="field">Nom complet<input type="text" id="new-user-name" placeholder="ex: M. AHOUANSOU"></label>
+      <label class="field">Rôle
+        <select id="new-user-role">
+          <option value="prof">Professeur</option>
+          <option value="eleve">Élève</option>
+          <option value="parent">Parent</option>
+          <option value="admin">Administrateur</option>
+        </select>
+      </label>
+      <label class="field">Identifiant<input type="text" id="new-user-username" placeholder="ex: ahouansou"></label>
+      <label class="field">Mot de passe<input type="text" id="new-user-password" placeholder="mot de passe temporaire"></label>
+    </div>
+    <div id="prof-subject-picker" style="margin-top:14px;">
+      <label class="field" style="margin-bottom:8px;">Matière(s) enseignée(s)</label>
+      <div class="chip-list">${subjectChips || '<span class="hint">Aucune matière définie.</span>'}</div>
+    </div>
+    <div id="eleve-link-picker" style="margin-top:14px; display:none;">
+      <label class="field">Élève lié<select id="new-user-student">${studentOptions}</select></label>
+    </div>
+    <div id="parent-link-picker" style="margin-top:14px; display:none;">
+      <label class="field" style="margin-bottom:8px;">Enfant(s) lié(s)</label>
+      <div class="chip-list">${studentChips || '<span class="hint">Aucun élève défini.</span>'}</div>
+    </div>
+    <div class="btn-row"><button class="btn gold" id="add-user">+ Créer le compte</button></div>
+  </div>
+  <div class="card">
+    <h2>Mon mot de passe</h2>
+    <div class="grid2">
+      <label class="field">Nouveau mot de passe (admin)<input type="text" id="change-admin-pw" placeholder="nouveau mot de passe"></label>
+    </div>
+    <div class="btn-row"><button class="btn secondary" id="change-pw-btn">Mettre à jour</button></div>
+  </div>
+  `;
+}
+
+/* ============================= SEMESTER TAB ============================= */
+function subjectsForRole(){
+  if(currentUser.role==='prof') return data.subjects.filter(s=>(currentUser.subjectIds||[]).includes(s.id));
+  return data.subjects;
+}
+function renderSemesterTab(sem){
+  if(data.students.length===0) return `<div class="card"><p class="empty-note">Aucun élève enregistré pour le moment.</p></div>`;
+  const subjects = subjectsForRole();
+  if(subjects.length===0) return `<div class="card"><p class="empty-note">Aucune matière ne vous est assignée. Contactez l'administrateur.</p></div>`;
+  const isProf = currentUser.role==='prof';
+  const label = sem==='sem1' ? '1er Semestre' : '2nd Semestre';
+  const results = computeSemesterAll(sem);
+  let annualData = null;
+  if(sem==='sem2' && !isProf) annualData = computeAnnual();
+
+  const subjHeaders = subjects.map(s=>`<th colspan="6">${escapeHtml(s.name)} <span style="opacity:.7;font-weight:400;">(coef ${s.coef})</span></th>`).join('');
+  const fieldHeaders = subjects.map(()=>`<th>MI1</th><th>MI2</th><th>MI</th><th>Dev1</th><th>Dev2</th><th>Moy</th>`).join('');
+
+  const rows = data.students.map((st,idx)=>{
+    const r = results[st.id];
+    const cells = subjects.map(sub=>{
+      const e = getEntry(sem, st.id, sub.id);
+      const c = r.perSubject[sub.id];
+      return `
+        <td><input type="number" min="0" max="20" step="0.25" class="grade-input" data-student="${st.id}" data-subject="${sub.id}" data-field="mi1" value="${e.mi1}"></td>
+        <td><input type="number" min="0" max="20" step="0.25" class="grade-input" data-student="${st.id}" data-subject="${sub.id}" data-field="mi2" value="${e.mi2}"></td>
+        <td class="computed" id="mi_${sem}_${st.id}_${sub.id}">${fmt(c.mi)}</td>
+        <td><input type="number" min="0" max="20" step="0.25" class="grade-input" data-student="${st.id}" data-subject="${sub.id}" data-field="d1" value="${e.d1}"></td>
+        <td><input type="number" min="0" max="20" step="0.25" class="grade-input" data-student="${st.id}" data-subject="${sub.id}" data-field="d2" value="${e.d2}"></td>
+        <td class="computed" id="moy_${sem}_${st.id}_${sub.id}">${fmt(c.moy)}</td>
+      `;
+    }).join('');
+
+    let tail = '';
+    if(!isProf){
+      const conduite = getConduite(sem, st.id);
+      tail += `<td><input type="number" min="0" max="20" step="0.25" class="conduite-input" data-student="${st.id}" value="${conduite}"></td>
+        <td class="computed" id="total_${sem}_${st.id}">${fmt(r.totalMS)}</td>
+        <td class="final" id="moyenne_${sem}_${st.id}">${fmt(r.moyenne)}</td>
+        <td class="rank-col" id="rang_${sem}_${st.id}">${r.rang===null?'—':r.rang}</td>`;
+      if(sem==='sem2'){
+        const a = annualData.annual[st.id];
+        tail += `<td class="computed" id="moysem1_${st.id}">${fmt(a.moySem1)}</td>
+          <td class="final" id="moyann_${st.id}">${fmt(a.moyAnnuelle)}</td>
+          <td class="rank-col" id="rangann_${st.id}">${a.rangAnnuel===null?'—':a.rangAnnuel}</td>`;
+      }
+    }
+    return `<tr><td class="name-col">${idx+1}. ${escapeHtml(st.nom)} ${escapeHtml(st.prenoms)}</td>${cells}${tail}</tr>`;
+  }).join('');
+
+  let tailHead = '';
+  if(!isProf){
+    tailHead = `<th rowspan="2">Conduite</th><th rowspan="2">Total<br>Coef</th><th rowspan="2">Moyenne</th><th rowspan="2">Rang</th>`;
+    if(sem==='sem2') tailHead += `<th rowspan="2">Moy.<br>1er Sem</th><th rowspan="2">Moy.<br>Annuelle</th><th rowspan="2">Rang<br>Annuel</th>`;
+  }
+
+  return `
+  <div class="card" style="padding:14px 16px;">
+    <h2 style="margin-bottom:2px;">${label} — Saisie des notes</h2>
+    <p class="hint">MI1/MI2 = interrogations, MI = leur moyenne, Dev = devoir. Moy = moyenne de MI, Dev1 et Dev2. ${isProf ? 'Vous ne voyez que votre/vos matière(s).' : ''}</p>
+  </div>
+  <div class="table-scroll">
+    <table class="grades">
+      <thead>
+        <tr class="subject-row"><th class="name-col" rowspan="2">Élève</th>${subjHeaders}${tailHead}</tr>
+        <tr class="field-row">${fieldHeaders}</tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ============================= BULLETINS TAB ============================= */
+function studentsForBulletinRole(){
+  if(currentUser.role==='eleve') return data.students.filter(s=>s.id===currentUser.studentId);
+  if(currentUser.role==='parent') return data.students.filter(s=>(currentUser.childIds||[]).includes(s.id));
+  return data.students;
+}
+function renderBulletins(){
+  const list = studentsForBulletinRole();
+  if(list.length===0) return `<div class="card"><p class="empty-note">Aucun élève associé à votre compte pour le moment.</p></div>`;
+  const options = list.map(s=>`<option value="${s.id}">${escapeHtml(s.nom)} ${escapeHtml(s.prenoms)}</option>`).join('');
+  const lockSelector = list.length===1;
+  return `
+  <div class="card no-print">
+    <h2>Bulletin individuel</h2>
+    <div class="grid3" style="align-items:end;">
+      <label class="field">Élève<select id="bulletin-select" ${lockSelector?'disabled':''}>${options}</select></label>
+      <label class="field">Période
+        <select id="bulletin-period">
+          <option value="sem1">1er Semestre</option>
+          <option value="sem2">2nd Semestre</option>
+          <option value="annuel">Annuel</option>
+        </select>
+      </label>
+      <div class="btn-row" style="margin-top:0;"><button class="btn gold" id="print-bulletin">🖨 Imprimer</button></div>
+    </div>
+  </div>
+  <div id="bulletin-container"></div>`;
+}
+function renderBulletinContent(){
+  const sel = document.getElementById('bulletin-select');
+  const per = document.getElementById('bulletin-period');
+  if(!sel || !per) return;
+  const studentId = sel.value, period = per.value;
+  const student = data.students.find(s=>s.id===studentId);
+  const container = document.getElementById('bulletin-container');
+  if(!student){ container.innerHTML=''; return; }
+
+  if(period==='annuel'){
+    const { r1, r2, annual } = computeAnnual();
+    const a = annual[studentId];
+    const subjectRows = data.subjects.map(sub=>{
+      const m1 = r1[studentId].perSubject[sub.id].moy;
+      const m2 = r2[studentId].perSubject[sub.id].moy;
+      let moyAnn=null;
+      if(m1!==null&&m2!==null) moyAnn=(m2*2+m1)/3; else if(m2!==null) moyAnn=m2; else if(m1!==null) moyAnn=m1;
+      return `<tr><td>${escapeHtml(sub.name)}</td><td class="num">${fmt(m1)}</td><td class="num">${fmt(m2)}</td><td class="num">${fmt(moyAnn)}</td><td class="num">${sub.coef}</td></tr>`;
+    }).join('');
+    container.innerHTML = bulletinShell({student, periodLabel:'Bulletin Annuel', headerCols:['Matière','Moy. 1er Sem','Moy. 2nd Sem','Moy. Annuelle','Coef'], subjectRows, moyenne:a.moyAnnuelle, rang:a.rangAnnuel, extraLabel:'Moyenne Générale Annuelle'});
+    return;
+  }
+  const results = computeSemesterAll(period);
+  const r = results[studentId];
+  const periodLabel = period==='sem1' ? 'Bulletin — 1er Semestre' : 'Bulletin — 2nd Semestre';
+  let subjectRows = data.subjects.map(sub=>{
+    const e = getEntry(period, studentId, sub.id);
+    const c = r.perSubject[sub.id];
+    const ms = c.moy===null?null:c.moy*Number(sub.coef||0);
+    return `<tr><td>${escapeHtml(sub.name)}</td><td class="num">${e.mi1===''?'—':e.mi1}</td><td class="num">${e.mi2===''?'—':e.mi2}</td><td class="num">${fmt(c.mi)}</td><td class="num">${e.d1===''?'—':e.d1}</td><td class="num">${e.d2===''?'—':e.d2}</td><td class="num">${fmt(c.moy)}</td><td class="num">${sub.coef}</td><td class="num">${fmt(ms)}</td></tr>`;
+  }).join('');
+  const conduite = getConduite(period, studentId);
+  subjectRows += `<tr><td>Conduite</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">${conduite===''?'—':conduite}</td><td class="num">${data.conduiteCoef}</td><td class="num">${conduite===''?'—':fmt(conduite*data.conduiteCoef)}</td></tr>`;
+  container.innerHTML = bulletinShell({student, periodLabel, headerCols:['Matière','MI1','MI2','MI','Dev1','Dev2','Moy','Coef','Total'], subjectRows, moyenne:r.moyenne, rang:r.rang, extraLabel:'Moyenne du Semestre'});
+}
+function bulletinShell({student, periodLabel, headerCols, subjectRows, moyenne, rang, extraLabel}){
+  return `
+  <div class="bulletin">
+    <div class="b-head">
+      <div class="etab">${escapeHtml(data.meta.etablissement||'Établissement')}</div>
+      <div class="sub">${escapeHtml(data.meta.classe||'')} ${data.meta.filiere?'· '+escapeHtml(data.meta.filiere):''} · Année scolaire ${escapeHtml(data.meta.anneeScolaire||'')}</div>
+    </div>
+    <div class="b-title">${periodLabel}</div>
+    <div class="b-student"><span><b>Nom :</b> ${escapeHtml(student.nom)}</span><span><b>Prénoms :</b> ${escapeHtml(student.prenoms)}</span></div>
+    <table class="b-table"><thead><tr>${headerCols.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${subjectRows}</tbody></table>
+    <div class="b-summary">
+      <div class="box accent"><div class="lbl">${extraLabel}</div><div class="val">${fmt(moyenne)} / 20</div></div>
+      <div class="box"><div class="lbl">Rang</div><div class="val">${rang===null||rang===undefined?'—':rang+(rang===1?'er':'ème')}</div></div>
+      <div class="box"><div class="lbl">Effectif</div><div class="val">${data.students.length}</div></div>
+    </div>
+    <div class="b-mention">${mentionFor(moyenne)}</div>
+  </div>`;
+}
+
+/* ============================= HANDLERS ============================= */
+function attachMainHandlers(){
+  if(activeTab==='config') attachConfigHandlers();
+  if(activeTab==='users') attachUsersHandlers();
+  if(activeTab==='sem1'||activeTab==='sem2') attachSemesterHandlers(activeTab);
+  if(activeTab==='bulletins') attachBulletinHandlers();
+}
+
+function attachConfigHandlers(){
+  const byId = id=>document.getElementById(id);
+  const metaField=(id,key)=>{ const el=byId(id); if(!el) return; el.oninput=()=>{ data.meta[key]=el.value; scheduleSaveData(); }; };
+  metaField('meta-etablissement','etablissement'); metaField('meta-classe','classe'); metaField('meta-annee','anneeScolaire'); metaField('meta-filiere','filiere');
+
+  document.querySelectorAll('.subj-name').forEach(inp=> inp.oninput=()=>{ const id=inp.closest('tr').dataset.id; data.subjects.find(x=>x.id===id).name=inp.value; scheduleSaveData(); });
+  document.querySelectorAll('.subj-coef').forEach(inp=> inp.oninput=()=>{ const id=inp.closest('tr').dataset.id; data.subjects.find(x=>x.id===id).coef=inp.value===''?0:Number(inp.value); scheduleSaveData(); });
+  document.querySelectorAll('.del-subject').forEach(btn=> btn.onclick=()=>{ const id=btn.closest('tr').dataset.id; if(!confirm('Supprimer cette matière ? Les notes associées seront perdues.')) return; data.subjects=data.subjects.filter(x=>x.id!==id); scheduleSaveData(); renderMain(); });
+  byId('add-subject').onclick=()=>{ data.subjects.push({id:uid('mat'), name:'Nouvelle matière', coef:1}); scheduleSaveData(); renderMain(); };
+  byId('conduite-coef').oninput=e=>{ data.conduiteCoef = e.target.value===''?0:Number(e.target.value); scheduleSaveData(); };
+
+  document.querySelectorAll('.stud-nom').forEach(inp=> inp.oninput=()=>{ const id=inp.closest('tr').dataset.id; data.students.find(x=>x.id===id).nom=inp.value; scheduleSaveData(); });
+  document.querySelectorAll('.stud-prenoms').forEach(inp=> inp.oninput=()=>{ const id=inp.closest('tr').dataset.id; data.students.find(x=>x.id===id).prenoms=inp.value; scheduleSaveData(); });
+  document.querySelectorAll('.del-student').forEach(btn=> btn.onclick=()=>{ const id=btn.closest('tr').dataset.id; if(!confirm('Supprimer cet élève et toutes ses notes ?')) return; data.students=data.students.filter(x=>x.id!==id); delete data.notes.sem1[id]; delete data.notes.sem2[id]; scheduleSaveData(); renderMain(); });
+  byId('add-student').onclick=()=>{ data.students.push({id:uid('el'), nom:'', prenoms:''}); scheduleSaveData(); renderMain(); };
+  byId('add-bulk').onclick=()=>{
+    const ta=byId('bulk-students');
+    const lines=ta.value.split('\n').map(l=>l.trim()).filter(Boolean);
+    lines.forEach(line=>{
+      const parts=line.split(',');
+      let nom,prenoms;
+      if(parts.length>=2){ nom=parts[0].trim(); prenoms=parts.slice(1).join(',').trim(); }
+      else{ const words=line.split(/\s+/); nom=words[0]||''; prenoms=words.slice(1).join(' '); }
+      data.students.push({id:uid('el'), nom, prenoms});
+    });
+    ta.value=''; scheduleSaveData(); renderMain();
+  };
+}
+
+function attachUsersHandlers(){
+  const byId=id=>document.getElementById(id);
+  document.querySelectorAll('.del-user').forEach(btn=> btn.onclick=async ()=>{
+    const id=btn.closest('tr').dataset.id;
+    if(!confirm('Supprimer ce compte ?')) return;
+    users.list=users.list.filter(x=>x.id!==id);
+    await saveUsersNow(); renderMain();
+  });
+
+  const roleSel = byId('new-user-role');
+  const togglePickers=()=>{
+    byId('prof-subject-picker').style.display = roleSel.value==='prof' ? 'block' : 'none';
+    byId('eleve-link-picker').style.display = roleSel.value==='eleve' ? 'block' : 'none';
+    byId('parent-link-picker').style.display = roleSel.value==='parent' ? 'block' : 'none';
+  };
+  roleSel.onchange = togglePickers; togglePickers();
+
+  byId('add-user').onclick = async ()=>{
+    const displayName = byId('new-user-name').value.trim();
+    const username = byId('new-user-username').value.trim();
+    const password = byId('new-user-password').value;
+    const role = roleSel.value;
+    if(!displayName || !username || !password){ showToast('Nom, identifiant et mot de passe requis'); return; }
+    if(users.list.some(u=>u.username.toLowerCase()===username.toLowerCase())){ showToast('Cet identifiant existe déjà'); return; }
+    const newUser = { id:uid('usr'), username, password, role, displayName, subjectIds:[], studentId:null, childIds:[] };
+    if(role==='prof'){ newUser.subjectIds = Array.from(document.querySelectorAll('.new-user-subject:checked')).map(c=>c.value); }
+    if(role==='eleve'){ newUser.studentId = byId('new-user-student') ? byId('new-user-student').value : null; }
+    if(role==='parent'){ newUser.childIds = Array.from(document.querySelectorAll('.new-user-child:checked')).map(c=>c.value); }
+    users.list.push(newUser);
+    await saveUsersNow();
+    showToast('Compte créé');
+    renderMain();
+  };
+
+  byId('change-pw-btn').onclick = async ()=>{
+    const pw = byId('change-admin-pw').value;
+    if(!pw){ showToast('Entrez un mot de passe'); return; }
+    currentUser.password = pw;
+    const u = users.list.find(x=>x.id===currentUser.id);
+    if(u) u.password = pw;
+    await saveUsersNow();
+    showToast('Mot de passe mis à jour');
+    byId('change-admin-pw').value='';
+  };
+}
+
+function attachSemesterHandlers(sem){
+  document.querySelectorAll('.grade-input').forEach(inp=> inp.oninput=()=>{
+    const studentId=inp.dataset.student, subjectId=inp.dataset.subject, field=inp.dataset.field;
+    const rec = ensureStudentSem(sem, studentId);
+    const v = inp.value==='' ? '' : Number(inp.value);
+    if(!rec.subjects[subjectId]) rec.subjects[subjectId]={mi1:'',mi2:'',d1:'',d2:''};
+    rec.subjects[subjectId][field]=v;
+    scheduleSaveData();
+    updateComputedForStudent(sem, studentId);
+  });
+  document.querySelectorAll('.conduite-input').forEach(inp=> inp.oninput=()=>{
+    const studentId=inp.dataset.student;
+    const rec = ensureStudentSem(sem, studentId);
+    rec.conduite = inp.value==='' ? '' : Number(inp.value);
+    scheduleSaveData();
+    updateComputedForStudent(sem, studentId);
+  });
+}
+function updateComputedForStudent(sem, studentId){
+  const r = computeStudentSemester(sem, studentId);
+  const subjects = subjectsForRole();
+  subjects.forEach(sub=>{
+    const c = r.perSubject[sub.id];
+    const miEl = document.getElementById(`mi_${sem}_${studentId}_${sub.id}`);
+    if(miEl) miEl.textContent = fmt(c.mi);
+    const moyEl = document.getElementById(`moy_${sem}_${studentId}_${sub.id}`);
+    if(moyEl) moyEl.textContent = fmt(c.moy);
+  });
+  if(currentUser.role==='prof') return; // no totals visible for prof
+  const totalEl = document.getElementById(`total_${sem}_${studentId}`);
+  if(totalEl) totalEl.textContent = fmt(r.totalMS);
+  const moyenneEl = document.getElementById(`moyenne_${sem}_${studentId}`);
+  if(moyenneEl) moyenneEl.textContent = fmt(r.moyenne);
+  const results = computeSemesterAll(sem);
+  data.students.forEach(st=>{
+    const rankEl = document.getElementById(`rang_${sem}_${st.id}`);
+    if(rankEl) rankEl.textContent = results[st.id].rang===null?'—':results[st.id].rang;
+  });
+  if(sem==='sem2'){
+    const { annual } = computeAnnual();
+    data.students.forEach(st=>{
+      const a = annual[st.id];
+      const c1=document.getElementById(`moysem1_${st.id}`), c2=document.getElementById(`moyann_${st.id}`), c3=document.getElementById(`rangann_${st.id}`);
+      if(c1) c1.textContent = fmt(a.moySem1);
+      if(c2) c2.textContent = fmt(a.moyAnnuelle);
+      if(c3) c3.textContent = a.rangAnnuel===null?'—':a.rangAnnuel;
+    });
+  }
+}
+
+function attachBulletinHandlers(){
+  renderBulletinContent();
+  const sel=document.getElementById('bulletin-select'), per=document.getElementById('bulletin-period');
+  sel.onchange = renderBulletinContent;
+  per.onchange = renderBulletinContent;
+  document.getElementById('print-bulletin').onclick = ()=> window.print();
+}
+
+/* ============================= INIT ============================= */
+(async function init(){
+  await loadAll();
+  renderRoot();
+})();
+</script>
+</body>
+</html>
