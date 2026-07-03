@@ -2,7 +2,7 @@
 
 Application de gestion des notes, moyennes et bulletins pour un établissement scolaire béninois.
 
-## Déployer gratuitement sur GitHub Pages
+## Déployer gratuitement sur GitHub Pages 
 
 1. Créez un compte sur [github.com](https://github.com) si vous n'en avez pas.
 2. Cliquez sur **New repository** (nouveau dépôt). Donnez-lui un nom, par exemple `scolanote`. Laissez-le **Public**.
